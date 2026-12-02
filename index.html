@@ -1063,6 +1063,25 @@ body {
     style="display:none; color:#C43D50; font-weight:600;"
     role="status"
   ></p>
+  <div class="card" style="padding:12px; margin:12px 0;">
+  <h3 style="margin:0 0 10px;">App Health</h3>
+
+  <p class="history-subtitle">
+    App Version: <strong>1.0.0</strong>
+  </p>
+
+  <p class="history-subtitle">
+    Storage Usage: <strong id="healthStorage">Checking...</strong>
+  </p>
+
+  <p class="history-subtitle">
+    Data Integrity: <strong id="healthIntegrity">Checking...</strong>
+  </p>
+
+  <p class="history-subtitle">
+    Network Status: <strong id="healthNetwork">Checking...</strong>
+  </p>
+</div>
   <button type="button" id="exportBackupBtn">
     Download Backup
   </button>
@@ -2111,11 +2130,46 @@ if (!confirmed) return;
 
   $("calculator").addEventListener("input", updateDailyPreview);
   $("calculator").addEventListener("change", updateDailyPreview);
+// APP HEALTH DASHBOARD
+function updateAppHealth() {
+  const storageStatus = document.getElementById("healthStorage");
+  const integrityStatus = document.getElementById("healthIntegrity");
+  const networkStatus = document.getElementById("healthNetwork");
 
+  // Storage usage
+  if (navigator.storage && navigator.storage.estimate) {
+    navigator.storage.estimate().then(data => {
+      const usedMB = (data.usage || 0) / (1024 * 1024);
+      storageStatus.textContent = usedMB.toFixed(2) + " MB used";
+    }).catch(() => {
+      storageStatus.textContent = "Unavailable";
+    });
+  } else {
+    storageStatus.textContent = "Unavailable";
+  }
+
+  // Data integrity
+  const warning = document.getElementById("integrityStatus");
+
+  integrityStatus.textContent =
+    warning.style.display !== "none" && warning.textContent
+      ? "Warning"
+      : "All checks passed";
+
+  // Network status
+  function updateNetworkStatus() {
+    networkStatus.textContent = navigator.onLine ? "Online" : "Offline";
+  }
+
+  updateNetworkStatus();
+  window.addEventListener("online", updateNetworkStatus);
+  window.addEventListener("offline", updateNetworkStatus);
+}
   setTodayDate();
 updateDailyPreview();
 renderDailyRecords();
 checkDataIntegrity();
+updateAppHealth();
 
 calculate();
 })();

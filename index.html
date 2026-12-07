@@ -998,6 +998,16 @@ body {
   <div id="categoryBreakdown">
     <p>No expenses recorded for this month.</p>
   </div>
+  <h3 class="report-heading">Expense Analysis</h3>
+
+<div
+  id="expenseAnalysisChart"
+  style="padding:12px 0;"
+>
+  <p class="history-subtitle">
+    Expense chart will appear here.
+  </p>
+</div>
 </section>
   
 <section class="card savings-tracker app-section" data-tab-content="savings">
@@ -1581,6 +1591,54 @@ body {
           row.appendChild(amount);
           categoryBreakdown.appendChild(row);
         });
+        // EXPENSE ANALYSIS CHART
+const chart = document.getElementById("expenseAnalysisChart");
+chart.replaceChildren();
+
+const categoryTotals = reportCategories.map(category => ({
+  category,
+  total: monthExpenses
+    .filter(item => item.category === category)
+    .reduce((sum, item) => sum + Number(item.amount), 0)
+}));
+
+const maxTotal = Math.max(...categoryTotals.map(item => item.total));
+
+categoryTotals.forEach(item => {
+  const row = document.createElement("div");
+  row.style.marginBottom = "14px";
+
+  const label = document.createElement("div");
+  label.style.display = "flex";
+  label.style.justifyContent = "space-between";
+  label.style.marginBottom = "5px";
+
+  const name = document.createElement("span");
+  name.textContent = item.category;
+
+  const amount = document.createElement("strong");
+  amount.textContent = formatExpenseMoney(item.total);
+
+  label.append(name, amount);
+
+  const track = document.createElement("div");
+  track.style.height = "9px";
+  track.style.background = "#E8EDF5";
+  track.style.borderRadius = "10px";
+  track.style.overflow = "hidden";
+
+  const bar = document.createElement("div");
+  bar.style.height = "100%";
+  bar.style.width = maxTotal > 0
+    ? (item.total / maxTotal * 100) + "%"
+    : "0%";
+  bar.style.background = "#1769FF";
+  bar.style.borderRadius = "10px";
+
+  track.appendChild(bar);
+  row.append(label, track);
+  chart.appendChild(row);
+});
       }
 
       const reportToday = new Date();

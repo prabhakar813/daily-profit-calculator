@@ -1566,6 +1566,8 @@ body {
           const message = document.createElement("p");
           message.textContent = "No expenses recorded for this month.";
           categoryBreakdown.appendChild(message);
+          document.getElementById("expenseAnalysisChart").textContent =
+  "No expenses recorded for this month.";
           return;
         }
 

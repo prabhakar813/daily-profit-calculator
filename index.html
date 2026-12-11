@@ -1008,6 +1008,16 @@ body {
     Expense chart will appear here.
   </p>
 </div>
+  <h3 class="report-heading">Daily Profit Trend</h3>
+
+<div
+  id="dailyProfitTrendChart"
+  style="padding:12px 0;"
+>
+  <p class="history-subtitle">
+    Daily profit chart will appear here.
+  </p>
+</div>
 </section>
   
 <section class="card savings-tracker app-section" data-tab-content="savings">
@@ -1561,7 +1571,62 @@ body {
         );
 
         categoryBreakdown.appendChild(dailySummary);
+// DAILY PROFIT TREND CHART
+const profitChart = document.getElementById("dailyProfitTrendChart");
+profitChart.replaceChildren();
 
+if (monthDailyRecords.length === 0) {
+  profitChart.textContent = "No daily profit records for this month.";
+} else {
+  const sortedRecords = [...monthDailyRecords].sort(
+    (a, b) => a.date.localeCompare(b.date)
+  );
+
+  const maxProfit = Math.max(
+    ...sortedRecords.map(item =>
+      Math.abs(Number(item.profit || 0))
+    )
+  );
+
+  sortedRecords.forEach(item => {
+    const profit = Number(item.profit || 0);
+
+    const row = document.createElement("div");
+    row.style.marginBottom = "14px";
+
+    const label = document.createElement("div");
+    label.style.display = "flex";
+    label.style.justifyContent = "space-between";
+    label.style.marginBottom = "5px";
+
+    const date = document.createElement("span");
+    date.textContent = item.date;
+
+    const amount = document.createElement("strong");
+    amount.textContent = formatExpenseMoney(profit);
+
+    label.append(date, amount);
+
+    const track = document.createElement("div");
+    track.style.height = "9px";
+    track.style.background = "#E8EDF5";
+    track.style.borderRadius = "10px";
+    track.style.overflow = "hidden";
+
+    const bar = document.createElement("div");
+    bar.style.height = "100%";
+    bar.style.width = maxProfit > 0
+      ? (Math.abs(profit) / maxProfit * 100) + "%"
+      : "0%";
+
+    bar.style.background = profit < 0 ? "#D64545" : "#16A36A";
+    bar.style.borderRadius = "10px";
+
+    track.appendChild(bar);
+    row.append(label, track);
+    profitChart.appendChild(row);
+  });
+}
         if (monthExpenses.length === 0) {
           const message = document.createElement("p");
           message.textContent = "No expenses recorded for this month.";
